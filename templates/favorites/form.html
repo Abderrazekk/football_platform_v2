@@ -3,25 +3,44 @@
 {% block title %}{% if is_edit %}Modifier un favori{% else %}Ajouter un favori{% endif %}{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <h2 class="mb-4 inline-flex items-center gap-3">{% if is_edit %}{% team_logo favorite.team 36 %}Modifier {{ favorite.team.name }}{% else %}Ajouter une équipe favorite{% endif %}</h2>
-    <form method="post" novalidate>
-      {% csrf_token %}
-      {% for field in form %}
-        <div class="mb-3">
-          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
-          {{ field }}
-          {% if field.errors %}
-            <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
-          {% endif %}
-        </div>
-      {% endfor %}
-      <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary">{% if is_edit %}Enregistrer{% else %}Ajouter{% endif %}</button>
-        <a href="{% url 'favorites:list' %}" class="btn btn-outline-secondary">Annuler</a>
+<div class="max-w-xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-8">
+  <h1 class="text-2xl font-bold text-slate-900 mb-6">
+    {% if is_edit %}
+      Modifier {{ favorite.team.name }}
+    {% else %}
+      Ajouter une ?quipe favorite
+    {% endif %}
+  </h1>
+
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+
+    {% for field in form %}
+      <div>
+        <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">
+          {{ field.label }}
+        </label>
+        {{ field }}
+        {% if field.errors %}
+          <p class="text-sm text-red-600 mt-1">{{ field.errors|join:", " }}</p>
+        {% endif %}
       </div>
-    </form>
-  </div>
+    {% endfor %}
+
+    {% if form.non_field_errors %}
+      <div class="text-sm text-red-600">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="flex gap-3 pt-2">
+      <button type="submit"
+              class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+        {% if is_edit %}Enregistrer{% else %}Ajouter{% endif %}
+      </button>
+      <a href="{% url 'favorites:list' %}"
+         class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold transition">
+        Annuler
+      </a>
+    </div>
+  </form>
 </div>
 {% endblock %}

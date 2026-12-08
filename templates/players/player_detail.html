@@ -1,46 +1,50 @@
 {% extends "base.html" %}
 {% load team_tags %}
-{% block title %}{{ player.name }} — Player Profile{% endblock %}
+{% block title %}{{ player.name }} - Profil joueur{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <div>
-    <h2 class="mb-0">{{ player.name }} <span class="badge bg-secondary">{{ player.position }}</span></h2>
-    <p class="text-muted mb-0 inline-flex items-center gap-2">{% team_logo player.team 22 %}{{ player.team.name|default:"Unknown Club" }} · Season {{ summary.season }}</p>
+<div class="max-w-5xl mx-auto space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
+        {{ player.name }}
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">{{ player.position }}</span>
+      </h1>
+      <p class="text-sm text-slate-500 mt-2 inline-flex items-center gap-2">
+        {% team_logo player.team 22 %}
+        {{ player.team.name|default:"?quipe inconnue" }} - Saison {{ summary.season }}
+      </p>
+    </div>
+    <a href="{% url 'players:compare' %}?p1={{ player.pk }}" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm font-semibold">
+      Comparer avec un autre joueur
+    </a>
   </div>
-  <a href="{% url 'players:compare' %}?p1={{ player.pk }}" class="btn btn-outline-primary btn-sm">Compare with another player</a>
-</div>
 
-<div class="row g-3 mb-4">
-  <div class="col-md-3">
-    <div class="card text-center p-3">
-      <small class="text-muted">Total Points</small>
-      <h3 class="mb-0">{{ summary.total_points }}</h3>
+  <!-- Cartes statistiques -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="bg-white rounded-xl border border-slate-200 p-4 text-center shadow-sm">
+      <p class="text-xs uppercase tracking-wider text-slate-500">Total points</p>
+      <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ summary.total_points }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-4 text-center shadow-sm">
+      <p class="text-xs uppercase tracking-wider text-slate-500">Buts / Passes</p>
+      <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ summary.goals }} / {{ summary.assists }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-4 text-center shadow-sm">
+      <p class="text-xs uppercase tracking-wider text-slate-500">xPts (Dom / Ext)</p>
+      <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ expected_home|default:"-" }} / {{ expected_away|default:"-" }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-4 text-center shadow-sm">
+      <p class="text-xs uppercase tracking-wider text-slate-500">Profil cluster</p>
+      <p class="text-lg font-bold text-slate-900 mt-2">{{ cluster_profile|default:"En attente" }}</p>
     </div>
   </div>
-  <div class="col-md-3">
-    <div class="card text-center p-3">
-      <small class="text-muted">Goals / Assists</small>
-      <h3 class="mb-0">{{ summary.goals }} / {{ summary.assists }}</h3>
-    </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card text-center p-3">
-      <small class="text-muted">Expected Pts (Home / Away)</small>
-      <h4 class="mb-0">{{ expected_home|default:"—" }} / {{ expected_away|default:"—" }}</h4>
-    </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card text-center p-3">
-      <small class="text-muted">Cluster Profile</small>
-      <h5 class="mb-0">{{ cluster_profile|default:"Pending Clustering" }}</h5>
-    </div>
-  </div>
-</div>
 
-<div class="card p-3 shadow-sm">
-  <h5 class="mb-3">Recent Form (Last 10 Gameweeks)</h5>
-  <canvas id="formChart" height="90"></canvas>
+  <!-- Graphique de forme -->
+  <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Forme r?cente (10 derni?res journ?es)</h2>
+    <canvas id="formChart" height="100"></canvas>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -51,10 +55,10 @@
     data: {
       labels: formData.labels,
       datasets: [{
-        label: "Gameweek Points",
+        label: "Points par journ?e",
         data: formData.points,
-        borderColor: "#0d6efd",
-        backgroundColor: "rgba(13,110,253,0.12)",
+        borderColor: "#059669",
+        backgroundColor: "rgba(5,150,105,0.12)",
         fill: true,
         tension: 0.3
       }]

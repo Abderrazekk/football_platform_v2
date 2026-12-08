@@ -3,34 +3,47 @@
 {% block title %}{{ favorite.team.name }} - Favori{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="inline-flex items-center gap-3">{% team_logo favorite.team 44 %}{{ favorite.team.name }}</h2>
-  <div>
-    <a href="{% url 'favorites:update' favorite.pk %}" class="btn btn-outline-secondary btn-sm">Modifier</a>
-    <a href="{% url 'favorites:delete' favorite.pk %}" class="btn btn-outline-danger btn-sm">Supprimer</a>
-    <a href="{% url 'favorites:list' %}" class="btn btn-outline-primary btn-sm">Retour</a>
+<div class="max-w-4xl mx-auto space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
+        {% team_logo favorite.team 40 %}
+        {{ favorite.team.name }}
+      </h1>
+      <p class="text-sm text-slate-500 mt-1">D?tail de l'?quipe favorite</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="{% url 'favorites:update' favorite.pk %}" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm font-semibold">Modifier</a>
+      <a href="{% url 'favorites:delete' favorite.pk %}" class="px-3 py-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-sm font-semibold">Supprimer</a>
+      <a href="{% url 'favorites:list' %}" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">Retour</a>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-2 text-sm">
+    <p><span class="font-semibold text-slate-700">Priorit? :</span> {{ favorite.get_priority_display }}</p>
+    <p><span class="font-semibold text-slate-700">Note :</span> {{ favorite.note|default:"Aucune note." }}</p>
+    <p><span class="font-semibold text-slate-700">Ajout?e le :</span> {{ favorite.created_at|date:"d/m/Y H:i" }}</p>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">5 derniers matchs ({{ form_5.ppg }} PPG)</h2>
+    {% if form_5.matches %}
+      <ul class="divide-y divide-slate-100">
+        {% for m in form_5.matches %}
+          <li class="py-3 flex items-center justify-between gap-4 text-sm">
+            <span class="text-slate-700">
+              {{ m.date }} - {{ m.venue }} vs <strong>{{ m.opponent }}</strong> ({{ m.score }})
+            </span>
+            <span class="w-7 h-7 rounded flex items-center justify-center text-xs font-bold text-white
+              {% if m.result == 'W' %}bg-emerald-500{% elif m.result == 'D' %}bg-amber-400{% else %}bg-red-500{% endif %}">
+              {{ m.result }}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-slate-500 text-sm">Aucun match r?cent trouv?.</p>
+    {% endif %}
   </div>
 </div>
-
-<div class="card mb-4">
-  <div class="card-body">
-    <p><strong>Priorité :</strong> {{ favorite.get_priority_display }}</p>
-    <p><strong>Note :</strong> {{ favorite.note|default:"Aucune note." }}</p>
-    <p class="mb-0"><strong>Ajoutée le :</strong> {{ favorite.created_at|date:"d/m/Y H:i" }}</p>
-  </div>
-</div>
-
-<h4>5 derniers matchs ({{ form_5.ppg }} PPG)</h4>
-{% if form_5.matches %}
-  <ul class="list-group">
-    {% for m in form_5.matches %}
-      <li class="list-group-item d-flex justify-content-between align-items-center">
-        <span>{{ m.date }} — {{ m.venue }} vs <strong>{{ m.opponent }}</strong> ({{ m.score }})</span>
-        <span class="badge {% if m.result == 'W' %}bg-success{% elif m.result == 'D' %}bg-secondary{% else %}bg-danger{% endif %}">{{ m.result }}</span>
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <p class="text-muted">Aucun match récent trouvé.</p>
-{% endif %}
 {% endblock %}

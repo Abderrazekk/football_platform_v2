@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Mon profil - Football AI{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-8">
+  <h1 class="text-2xl font-bold text-slate-900 mb-6">Mon profil</h1>
+
+  <div class="space-y-3 text-sm">
+    <p><span class="font-semibold text-slate-700">Nom d'utilisateur :</span> {{ user.username }}</p>
+    <p><span class="font-semibold text-slate-700">Email :</span> {{ user.email|default:"Non renseign?" }}</p>
+    <p><span class="font-semibold text-slate-700">Date d'inscription :</span> {{ user.date_joined|date:"d/m/Y H:i" }}</p>
+  </div>
+
+  <div class="mt-6 flex gap-3">
+    <a href="{% url 'matches:history' %}" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+      Mon historique
+    </a>
+    <a href="{% url 'favorites:list' %}" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold transition">
+      Mes favoris
+    </a>
+  </div>
+</div>
+{% endblock %}

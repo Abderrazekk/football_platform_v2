@@ -1,72 +1,84 @@
 {% extends "base.html" %}
 {% load team_tags %}
-{% block title %}Players — Premier League Hub{% endblock %}
+{% block title %}Joueurs - Football AI{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2>Players Directory</h2>
-  <div class="d-flex gap-2">
-    <a href="{% url 'players:compare' %}" class="btn btn-outline-primary btn-sm">Compare Players</a>
-    <a href="{% url 'players:match_stars' %}" class="btn btn-primary btn-sm">Match Stars</a>
-  </div>
-</div>
-
-<form method="get" class="row g-2 mb-4">
-  <div class="col-md-4">
-    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search player or club...">
-  </div>
-  <div class="col-md-3">
-    <select name="position" class="form-select">
-      <option value="">All Positions</option>
-      {% for pos in positions %}
-        <option value="{{ pos }}" {% if selected_position == pos %}selected{% endif %}>{{ pos }}</option>
-      {% endfor %}
-    </select>
-  </div>
-  <div class="col-md-3">
-    <select name="team" class="form-select">
-      <option value="">All Clubs</option>
-      {% for t in teams %}
-        <option value="{{ t.pk }}" {% if selected_team == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>
-      {% endfor %}
-    </select>
-  </div>
-  <div class="col-md-2">
-    <button class="btn btn-dark w-100" type="submit">Filter</button>
-  </div>
-</form>
-
-<div class="row g-3">
-  {% for p in page_obj %}
-    <div class="col-md-4">
-      <div class="card h-100 shadow-sm">
-        <div class="card-body d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="card-title mb-1">
-              <a href="{% url 'players:detail' p.pk %}" class="text-decoration-none">{{ p.name }}</a>
-            </h5>
-            <small class="text-muted inline-flex items-center gap-1.5">{% team_logo p.team 18 %}{{ p.team.name|default:"Free Agent" }}</small>
-          </div>
-          <span class="badge bg-secondary">{{ p.position }}</span>
-        </div>
-      </div>
+<div class="max-w-6xl mx-auto space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Liste des joueurs</h1>
+      <p class="text-sm text-slate-500 mt-1">Rechercher un joueur par nom, poste ou ?quipe.</p>
     </div>
-  {% empty %}
-    <p class="text-muted">No players match your filters.</p>
-  {% endfor %}
-</div>
+    <div class="flex gap-2">
+      <a href="{% url 'players:compare' %}" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm font-semibold">Comparer</a>
+      <a href="{% url 'players:match_stars' %}" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Match Stars</a>
+    </div>
+  </div>
 
-{% if page_obj.has_other_pages %}
-  <nav class="mt-4">
-    <ul class="pagination justify-content-center">
+  <!-- Formulaire de filtre (GET) -->
+  <form method="get" class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-1">Recherche</label>
+      <input type="text" name="q" value="{{ q }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Nom du joueur ou club...">
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-1">Poste</label>
+      <select name="position" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <option value="">Tous les postes</option>
+        {% for pos in positions %}
+          <option value="{{ pos }}" {% if selected_position == pos %}selected{% endif %}>{{ pos }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-1">?quipe</label>
+      <select name="team" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <option value="">Toutes les ?quipes</option>
+        {% for t in teams %}
+          <option value="{{ t.pk }}" {% if selected_team == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex items-end">
+      <button type="submit" class="w-full px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">Filtrer</button>
+    </div>
+  </form>
+
+  <!-- Liste des joueurs -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for p in page_obj %}
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex items-center justify-between">
+        <div>
+          <a href="{% url 'players:detail' p.pk %}" class="font-semibold text-slate-900 hover:text-emerald-600">
+            {{ p.name }}
+          </a>
+          <p class="text-sm text-slate-500 mt-1 inline-flex items-center gap-2">
+            {% team_logo p.team 18 %}
+            {{ p.team.name|default:"Sans ?quipe" }}
+          </p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">{{ p.position }}</span>
+      </div>
+    {% empty %}
+      <div class="md:col-span-2 lg:col-span-3 bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">
+        Aucun joueur trouv?.
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+    <div class="flex items-center justify-center gap-3 text-sm">
       {% if page_obj.has_previous %}
-        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&position={{ selected_position }}&team={{ selected_team }}">Previous</a></li>
+        <a class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50"
+           href="?page={{ page_obj.previous_page_number }}&q={{ q }}&position={{ selected_position }}&team={{ selected_team }}">Pr?c?dent</a>
       {% endif %}
-      <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+      <span class="text-slate-500">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
       {% if page_obj.has_next %}
-        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&position={{ selected_position }}&team={{ selected_team }}">Next</a></li>
+        <a class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50"
+           href="?page={{ page_obj.next_page_number }}&q={{ q }}&position={{ selected_position }}&team={{ selected_team }}">Suivant</a>
       {% endif %}
-    </ul>
-  </nav>
-{% endif %}
+    </div>
+  {% endif %}
+</div>
 {% endblock %}

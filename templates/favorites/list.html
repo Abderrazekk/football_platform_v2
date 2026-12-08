@@ -1,64 +1,83 @@
 {% extends "base.html" %}
 {% load team_tags %}
-{% block title %}Mes Équipes Favorites{% endblock %}
+{% block title %}Mes ?quipes favorites{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h2>Mes Équipes Favorites</h2>
-  <a href="{% url 'favorites:create' %}" class="btn btn-primary">+ Ajouter une équipe</a>
-</div>
+<div class="max-w-5xl mx-auto space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Mes ?quipes favorites</h1>
+      <p class="text-sm text-slate-500 mt-1">Liste personnelle des ?quipes que vous suivez.</p>
+    </div>
+    <a href="{% url 'favorites:create' %}"
+       class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+      + Ajouter une ?quipe
+    </a>
+  </div>
 
-{% if items %}
-  <div class="table-responsive">
-    <table class="table table-hover align-middle">
-      <thead>
-        <tr>
-          <th>Équipe</th>
-          <th>Priorité</th>
-          <th>Forme (5 derniers)</th>
-          <th>Note</th>
-          <th class="text-end">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in items %}
-        <tr>
-          <td>
-            <div class="flex items-center gap-2">
-              {% team_logo item.favorite.team 26 %}
-              <a href="{% url 'favorites:detail' item.favorite.pk %}" class="fw-semibold text-decoration-none">
-                {{ item.favorite.team.name }}
-              </a>
-            </div>
-          </td>
-          <td>
-            <span class="badge {% if item.favorite.priority == 1 %}bg-danger{% elif item.favorite.priority == 2 %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
-              {{ item.favorite.get_priority_display }}
-            </span>
-          </td>
-          <td>
-            {% for r in item.form_5.results %}
-              <span class="badge {% if r == 'W' %}bg-success{% elif r == 'D' %}bg-secondary{% else %}bg-danger{% endif %}">{{ r }}</span>
-            {% empty %}
-              <span class="text-muted">N/A</span>
-            {% endfor %}
-            {% if item.form_5.results %}
-              <small class="text-muted ms-1">({{ item.form_5.ppg }} PPG)</small>
-            {% endif %}
-          </td>
-          <td>{{ item.favorite.note|default:"—" }}</td>
-          <td class="text-end">
-            <a href="{% url 'favorites:update' item.favorite.pk %}" class="btn btn-sm btn-outline-secondary">Modifier</a>
-            <a href="{% url 'favorites:delete' item.favorite.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-{% else %}
-  <div class="alert alert-info">
-    Vous n'avez encore aucune équipe favorite. <a href="{% url 'favorites:create' %}">Ajoutez-en une</a>.
-  </div>
-{% endif %}
+  {% if items %}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+          <tr>
+            <th class="px-4 py-3">?quipe</th>
+            <th class="px-4 py-3">Priorit?</th>
+            <th class="px-4 py-3">Forme (5 matchs)</th>
+            <th class="px-4 py-3">Note</th>
+            <th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for item in items %}
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-medium text-slate-900">
+              <div class="flex items-center gap-2">
+                {% team_logo item.favorite.team 24 %}
+                <a href="{% url 'favorites:detail' item.favorite.pk %}" class="hover:text-emerald-600">
+                  {{ item.favorite.team.name }}
+                </a>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              {% if item.favorite.priority == 1 %}
+                <span class="px-2 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700">Haute</span>
+              {% elif item.favorite.priority == 2 %}
+                <span class="px-2 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Moyenne</span>
+              {% else %}
+                <span class="px-2 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Basse</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-1">
+                {% for r in item.form_5.results %}
+                  <span class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold text-white
+                    {% if r == 'W' %}bg-emerald-500{% elif r == 'D' %}bg-amber-400{% else %}bg-red-500{% endif %}">
+                    {{ r }}
+                  </span>
+                {% empty %}
+                  <span class="text-slate-400">N/A</span>
+                {% endfor %}
+                {% if item.form_5.results %}
+                  <span class="text-xs text-slate-500 ml-2">({{ item.form_5.ppg }} PPG)</span>
+                {% endif %}
+              </div>
+            </td>
+            <td class="px-4 py-3 text-slate-600">{{ item.favorite.note|default:"-" }}</td>
+            <td class="px-4 py-3 text-right space-x-3">
+              <a href="{% url 'favorites:detail' item.favorite.pk %}" class="text-slate-700 hover:underline font-medium">Voir</a>
+              <a href="{% url 'favorites:update' item.favorite.pk %}" class="text-blue-600 hover:underline font-medium">Modifier</a>
+              <a href="{% url 'favorites:delete' item.favorite.pk %}" class="text-red-600 hover:underline font-medium">Supprimer</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-600">
+      <p>Vous n'avez encore aucune ?quipe favorite.</p>
+      <a href="{% url 'favorites:create' %}" class="inline-block mt-3 text-emerald-600 font-semibold hover:underline">Ajouter une ?quipe</a>
+    </div>
+  {% endif %}
+</div>
 {% endblock %}

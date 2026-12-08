@@ -139,6 +139,7 @@ MAILERS = {
 
 
 
+# Redirections pour l'authentification (vues Django int?gr?es)
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "matches:predict"
-LOGOUT_REDIRECT_URL = "accounts:login"
+LOGOUT_REDIRECT_URL = "accounts:login" 
