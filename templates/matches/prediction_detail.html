@@ -88,6 +88,9 @@
           <div class="flex flex-wrap justify-center gap-3">
             {% for item in group %}
               <div class="bg-white/95 text-slate-900 rounded-xl px-3.5 py-2.5 w-48 text-center shadow">
+                <div class="flex justify-center mb-1.5">
+                  {% include "players/partials/player_avatar.html" with player=item.player size_class="w-14 h-14" %}
+                </div>
                 <div class="flex justify-between items-center text-[11px] font-bold mb-1">
                   <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{{ pos_code }}</span>
                   <span class="text-[10px] font-semibold text-slate-500 truncate max-w-[90px] inline-flex items-center gap-1">{% team_logo item.team_name 14 %}{{ item.team_name }}</span>
@@ -118,6 +121,9 @@
           <div class="flex flex-wrap justify-center gap-3">
             {% for item in group %}
               <div class="bg-white/95 text-slate-900 rounded-xl px-3.5 py-2.5 w-48 text-center shadow">
+                <div class="flex justify-center mb-1.5">
+                  {% include "players/partials/player_avatar.html" with player=item.player size_class="w-14 h-14" %}
+                </div>
                 <div class="flex justify-between items-center text-[11px] font-bold mb-1">
                   <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{{ pos_code }}</span>
                   {% if lineups.home_xi.captain and item.player.pk == lineups.home_xi.captain.player.pk %}
@@ -147,6 +153,9 @@
           <div class="flex flex-wrap justify-center gap-3">
             {% for item in group %}
               <div class="bg-white/95 text-slate-900 rounded-xl px-3.5 py-2.5 w-48 text-center shadow">
+                <div class="flex justify-center mb-1.5">
+                  {% include "players/partials/player_avatar.html" with player=item.player size_class="w-14 h-14" %}
+                </div>
                 <div class="flex justify-between items-center text-[11px] font-bold mb-1">
                   <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{{ pos_code }}</span>
                   {% if lineups.away_xi.captain and item.player.pk == lineups.away_xi.captain.player.pk %}

@@ -3,11 +3,64 @@
 {% block title %}Joueurs - Football AI{% endblock %}
 
 {% block content %}
+<<<<<<< HEAD
 <div class="max-w-6xl mx-auto space-y-6">
   <div class="flex items-center justify-between gap-4">
     <div>
       <h1 class="text-2xl font-bold text-slate-900">Liste des joueurs</h1>
       <p class="text-sm text-slate-500 mt-1">Rechercher un joueur par nom, poste ou ?quipe.</p>
+=======
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Players Directory</h2>
+  <div class="d-flex gap-2">
+    <a href="{% url 'players:compare' %}" class="btn btn-outline-primary btn-sm">Compare Players</a>
+    <a href="{% url 'players:match_stars' %}" class="btn btn-primary btn-sm">Match Stars</a>
+  </div>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-4">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search player or club...">
+  </div>
+  <div class="col-md-3">
+    <select name="position" class="form-select">
+      <option value="">All Positions</option>
+      {% for pos in positions %}
+        <option value="{{ pos }}" {% if selected_position == pos %}selected{% endif %}>{{ pos }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="team" class="form-select">
+      <option value="">All Clubs</option>
+      {% for t in teams %}
+        <option value="{{ t.pk }}" {% if selected_team == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-dark w-100" type="submit">Filter</button>
+  </div>
+</form>
+
+<div class="row g-3">
+  {% for p in page_obj %}
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-3">
+            {% include "players/partials/player_avatar.html" with player=p size_class="w-14 h-14" %}
+            <div>
+              <h5 class="card-title mb-1">
+                <a href="{% url 'players:detail' p.pk %}" class="text-decoration-none">{{ p.name }}</a>
+              </h5>
+              <small class="text-muted inline-flex items-center gap-1.5">{% team_logo p.team 18 %}{{ p.team.name|default:"Free Agent" }}</small>
+            </div>
+          </div>
+          <span class="badge bg-secondary">{{ p.position }}</span>
+        </div>
+      </div>
+>>>>>>> fc62c0f (out of courses deleted)
     </div>
     <div class="flex gap-2">
       <a href="{% url 'players:compare' %}" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm font-semibold">Comparer</a>

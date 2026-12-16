@@ -33,6 +33,9 @@
     <div class="flex flex-wrap justify-center gap-4">
       {% for fc in players %}
         <div class="bg-white/95 text-slate-900 rounded-xl px-4 py-3 w-44 text-center shadow">
+          <div class="flex justify-center mb-2">
+            {% include "players/partials/player_avatar.html" with player=fc.player size_class="w-14 h-14" %}
+          </div>
           <div class="flex justify-between items-center text-[11px] font-bold mb-1">
             <span class="text-slate-500">{{ pos_code }}</span>
             {% if best_xi.captain and fc.player_id == best_xi.captain.player_id %}
@@ -58,10 +61,15 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
     {% for fc in best_xi.bench %}
       <div class="border border-slate-200 rounded-lg p-3 bg-slate-50">
-        <span class="text-xs font-bold text-slate-500">{{ fc.player.position }}</span>
-        <p class="font-semibold text-sm text-slate-900 truncate">{{ fc.player.name }}</p>
-        <p class="text-xs text-slate-500 inline-flex items-center gap-1">{% team_logo fc.player.team 16 %}{{ fc.player.team.name }} · £{{ fc.price_millions }}M</p>
-        <p class="text-xs font-bold text-emerald-600 mt-1">{{ fc.projected_points }} pts</p>
+        <div class="flex items-center gap-3">
+          {% include "players/partials/player_avatar.html" with player=fc.player size_class="w-10 h-10" %}
+          <div class="min-w-0">
+            <span class="text-xs font-bold text-slate-500">{{ fc.player.position }}</span>
+            <p class="font-semibold text-sm text-slate-900 truncate">{{ fc.player.name }}</p>
+            <p class="text-xs text-slate-500 inline-flex items-center gap-1">{% team_logo fc.player.team 16 %}{{ fc.player.team.name }} · £{{ fc.price_millions }}M</p>
+            <p class="text-xs font-bold text-emerald-600 mt-1">{{ fc.projected_points }} pts</p>
+          </div>
+        </div>
       </div>
     {% endfor %}
   </div>

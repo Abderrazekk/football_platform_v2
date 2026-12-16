@@ -222,7 +222,7 @@
     }
   },
   "regression": {
-    "evaluated_at_utc": "2026-11-27T20:49:46.230197+00:00",
+    "evaluated_at_utc": "2026-12-16T15:21:51.245710+00:00",
     "best_model": "xgboost",
     "mae": 0.9714,
     "rmse": 1.9771,
@@ -259,24 +259,6 @@
         "top3_star_hit_rate": 0.2973
       },
       {
-        "model": "ridge",
-        "mae": 0.999,
-        "rmse": 1.9897,
-        "mse": 3.9588,
-        "r2": 0.285,
-        "top1_star_hit_rate": 0.1187,
-        "top3_star_hit_rate": 0.2973
-      },
-      {
-        "model": "lasso",
-        "mae": 0.9987,
-        "rmse": 1.9906,
-        "mse": 3.9626,
-        "r2": 0.2843,
-        "top1_star_hit_rate": 0.1173,
-        "top3_star_hit_rate": 0.3
-      },
-      {
         "model": "rolling_avg_baseline",
         "mae": 1.052,
         "rmse": 2.1071,
@@ -288,50 +270,23 @@
     ]
   },
   "season_regression": {
-    "evaluated_at_utc": "2026-11-28T13:24:10.903001+00:00",
+    "evaluated_at_utc": "2026-12-16T15:44:05.053013+00:00",
     "best_model": "linear_regression",
     "mae": 36.1739,
     "rmse": 45.3204,
     "r2": 0.2659,
-    "best_ridge_alpha": 100.0,
-    "best_lasso_alpha": 1.0,
-    "lasso_zeroed_features": [
-      "prev_goals",
-      "prev_assists",
-      "prev_games_played",
-      "prev_points_per_90",
-      "prev_goal_involvements_per_90",
-      "pos_DEF",
-      "pos_MID"
-    ],
     "model_comparison": [
       {
         "model": "linear_regression",
         "mae": 36.1739,
         "rmse": 45.3204,
-        "r2": 0.2659,
-        "alpha": ""
-      },
-      {
-        "model": "ridge",
-        "mae": 36.4265,
-        "rmse": 45.6915,
-        "r2": 0.2538,
-        "alpha": 100.0
-      },
-      {
-        "model": "lasso",
-        "mae": 36.5028,
-        "rmse": 45.7827,
-        "r2": 0.2508,
-        "alpha": 1.0
+        "r2": 0.2659
       },
       {
         "model": "prev_season_baseline",
         "mae": 38.2703,
         "rmse": 50.9672,
-        "r2": 0.0715,
-        "alpha": ""
+        "r2": 0.0715
       }
     ]
   }

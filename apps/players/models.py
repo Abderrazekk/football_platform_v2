@@ -1,5 +1,14 @@
 from django.db import models
+from django.templatetags.static import static
 from apps.matches.models import Season, Team
+
+PLAYER_PHOTO_BASE = (
+    "https://resources.premierleague.com/premierleague25/photos/players/110x140"
+)
+PLAYER_PHOTO_LEGACY_BASE = (
+    "https://resources.premierleague.com/premierleague/photos/players/110x140"
+)
+PLAYER_PHOTO_FALLBACK = "img/default-player.svg"
 
 
 class Player(models.Model):
@@ -17,12 +26,31 @@ class Player(models.Model):
     value = models.IntegerField(null=True, blank=True)  # In tenths of £M (e.g. 55 = £5.5M)
     last_season = models.CharField(max_length=15, blank=True)
     cluster_label = models.CharField(max_length=100, null=True, blank=True)
+    fpl_code = models.IntegerField(null=True, blank=True, db_index=True)
+    image_url = models.URLField(max_length=500, blank=True, default="")
 
     class Meta:
         ordering = ["name"]
 
     def __str__(self):
         return f"{self.name} ({self.position} - {self.team or 'N/A'})"
+
+    @property
+    def primary_image_url(self) -> str:
+        """Preferred remote photo, falling back to the bundled silhouette."""
+        if self.image_url:
+            return self.image_url
+        if self.fpl_code:
+            return f"{PLAYER_PHOTO_BASE}/{self.fpl_code}.png"
+        return static(PLAYER_PHOTO_FALLBACK)
+
+    @property
+    def legacy_image_url(self) -> str:
+        """Older Premier League CDN path, used as a second fallback."""
+        if self.fpl_code:
+            return f"{PLAYER_PHOTO_LEGACY_BASE}/p{self.fpl_code}.png"
+        return ""
+
 
 
 class PlayerSeasonStats(models.Model):

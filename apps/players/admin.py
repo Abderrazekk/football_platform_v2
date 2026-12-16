@@ -4,9 +4,9 @@ from .models import Player, PlayerSeasonStats, PlayerGameweekStats
 
 @admin.register(Player)
 class PlayerAdmin(admin.ModelAdmin):
-    list_display = ("name", "position", "team", "value", "last_season", "cluster_label")
+    list_display = ("name", "position", "team", "value", "last_season", "cluster_label", "fpl_code")
     list_filter = ("position", "team", "last_season")
-    search_fields = ("name", "player_key")
+    search_fields = ("name", "player_key", "fpl_code")
 
 
 @admin.register(PlayerSeasonStats)

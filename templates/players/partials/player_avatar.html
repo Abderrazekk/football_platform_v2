@@ -1,0 +1,17 @@
+{% load static %}
+{% if player %}
+  {% with primary=player.primary_image_url legacy=player.legacy_image_url avatar_class=size_class|default:"w-12 h-12" %}
+  <img
+    src="{{ primary }}"
+    data-primary="{{ primary }}"
+    data-legacy="{% if legacy and legacy != primary %}{{ legacy }}{% endif %}"
+    data-fallback="{% static 'img/default-player.svg' %}"
+    data-fallback-step="0"
+    alt="{{ player.name }}"
+    loading="lazy"
+    decoding="async"
+    class="{{ avatar_class }} rounded-full object-cover object-top bg-slate-100 ring-1 ring-slate-200 shrink-0 {{ extra_class }}"
+    onerror="if (this.dataset.fallbackStep === '0' &amp;&amp; this.dataset.legacy) { this.dataset.fallbackStep = '1'; this.src = this.dataset.legacy; return; } this.dataset.fallbackStep = '2'; this.onerror = null; this.src = this.dataset.fallback;"
+  >
+  {% endwith %}
+{% endif %}

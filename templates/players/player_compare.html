@@ -38,6 +38,7 @@
     </div>
   </form>
 
+<<<<<<< HEAD
   {% if comparison %}
   <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
     <table class="w-full text-sm text-left">
@@ -74,5 +75,49 @@
     </table>
   </div>
   {% endif %}
+=======
+{% if comparison %}
+<div class="table-responsive">
+  <table class="table table-bordered align-middle text-center">
+    <thead class="table-dark">
+      <tr>
+        <th>Metric</th>
+        <th>
+          <div class="d-flex flex-column align-items-center gap-2">
+            {% include "players/partials/player_avatar.html" with player=comparison.player_a.player size_class="w-16 h-16" %}
+            <span>{{ comparison.player_a.player.name }} ({{ comparison.player_a.player.position }})</span>
+          </div>
+        </th>
+        <th>
+          <div class="d-flex flex-column align-items-center gap-2">
+            {% include "players/partials/player_avatar.html" with player=comparison.player_b.player size_class="w-16 h-16" %}
+            <span>{{ comparison.player_b.player.name }} ({{ comparison.player_b.player.position }})</span>
+          </div>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Club</td>
+        <td><span class="inline-flex items-center gap-2">{% team_logo comparison.player_a.player.team 22 %}{{ comparison.player_a.player.team.name|default:"—" }}</span></td>
+        <td><span class="inline-flex items-center gap-2">{% team_logo comparison.player_b.player.team 22 %}{{ comparison.player_b.player.team.name|default:"—" }}</span></td>
+      </tr>
+      <tr><td>Matches Played</td><td>{{ comparison.player_a.summary.matches }}</td><td>{{ comparison.player_b.summary.matches }}</td></tr>
+      <tr><td>Minutes</td><td>{{ comparison.player_a.summary.minutes }}</td><td>{{ comparison.player_b.summary.minutes }}</td></tr>
+      <tr><td>Total Points</td><td><strong>{{ comparison.player_a.summary.total_points }}</strong></td><td><strong>{{ comparison.player_b.summary.total_points }}</strong></td></tr>
+      <tr><td>Goals / Assists</td><td>{{ comparison.player_a.summary.goals }} / {{ comparison.player_a.summary.assists }}</td><td>{{ comparison.player_b.summary.goals }} / {{ comparison.player_b.summary.assists }}</td></tr>
+      <tr><td>Avg Points / GW</td><td>{{ comparison.player_a.summary.avg_points }}</td><td>{{ comparison.player_b.summary.avg_points }}</td></tr>
+      <tr class="table-info">
+        <td><strong>Expected Pts (Next Home)</strong></td>
+        <td><strong>{{ comparison.player_a.expected_points_home|default:"—" }}</strong></td>
+        <td><strong>{{ comparison.player_b.expected_points_home|default:"—" }}</strong></td>
+      </tr>
+      <tr class="table-info">
+        <td><strong>Expected Pts (Next Away)</strong></td>
+        <td><strong>{{ comparison.player_a.expected_points_away|default:"—" }}</strong></td>
+        <td><strong>{{ comparison.player_b.expected_points_away|default:"—" }}</strong></td>
+      </tr>
+    </tbody>
+  </table>
+>>>>>>> fc62c0f (out of courses deleted)
 </div>
 {% endblock %}

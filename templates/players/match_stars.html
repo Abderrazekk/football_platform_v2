@@ -33,6 +33,7 @@
       <div class="px-4 py-3 bg-emerald-600 text-white font-semibold">Top 3 joueurs attendus</div>
       <ul class="divide-y divide-slate-100">
         {% for item in result.stars %}
+<<<<<<< HEAD
           <li class="px-4 py-3 flex items-center justify-between gap-4">
             <div>
               <a href="{% url 'players:detail' item.player.pk %}" class="font-semibold text-slate-900 hover:text-emerald-600">{{ item.player.name }}</a>
@@ -40,6 +41,15 @@
                 {% team_logo item.player.team 16 %}
                 {{ item.player.team.name }} - {{ item.player.position }} - {{ item.avg_minutes_3 }} min/GW
               </p>
+=======
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+              {% include "players/partials/player_avatar.html" with player=item.player size_class="w-10 h-10" %}
+              <div>
+                <a href="{% url 'players:detail' item.player.pk %}" class="fw-semibold text-decoration-none">{{ item.player.name }}</a>
+                <small class="text-muted d-block inline-flex items-center gap-1.5">{% team_logo item.player.team 16 %}{{ item.player.team.name }} · {{ item.player.position }} · {{ item.avg_minutes_3 }} min/GW</small>
+              </div>
+>>>>>>> fc62c0f (out of courses deleted)
             </div>
             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">{{ item.expected_points }} xPts</span>
           </li>
@@ -54,6 +64,7 @@
       <div class="px-4 py-3 bg-amber-400 text-slate-900 font-semibold">Joueurs ? risque</div>
       <ul class="divide-y divide-slate-100">
         {% for item in result.at_risk %}
+<<<<<<< HEAD
           <li class="px-4 py-3 flex items-center justify-between gap-4">
             <div>
               <a href="{% url 'players:detail' item.player.pk %}" class="font-semibold text-slate-900 hover:text-emerald-600">{{ item.player.name }}</a>
@@ -61,6 +72,15 @@
                 {% team_logo item.player.team 16 %}
                 {{ item.player.team.name }} - {{ item.player.position }} - {{ item.avg_minutes_3 }} min/GW
               </p>
+=======
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+              {% include "players/partials/player_avatar.html" with player=item.player size_class="w-10 h-10" %}
+              <div>
+                <a href="{% url 'players:detail' item.player.pk %}" class="fw-semibold text-decoration-none">{{ item.player.name }}</a>
+                <small class="text-muted d-block inline-flex items-center gap-1.5">{% team_logo item.player.team 16 %}{{ item.player.team.name }} · {{ item.player.position }} · {{ item.avg_minutes_3 }} min/GW</small>
+              </div>
+>>>>>>> fc62c0f (out of courses deleted)
             </div>
             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">{{ item.expected_points }} xPts</span>
           </li>

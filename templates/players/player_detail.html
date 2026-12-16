@@ -3,6 +3,7 @@
 {% block title %}{{ player.name }} - Profil joueur{% endblock %}
 
 {% block content %}
+<<<<<<< HEAD
 <div class="max-w-5xl mx-auto space-y-6">
   <div class="flex items-center justify-between gap-4">
     <div>
@@ -18,6 +19,15 @@
     <a href="{% url 'players:compare' %}?p1={{ player.pk }}" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm font-semibold">
       Comparer avec un autre joueur
     </a>
+=======
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex align-items-center gap-3">
+    {% include "players/partials/player_avatar.html" with player=player size_class="w-20 h-20" %}
+    <div>
+      <h2 class="mb-0">{{ player.name }} <span class="badge bg-secondary">{{ player.position }}</span></h2>
+      <p class="text-muted mb-0 inline-flex items-center gap-2">{% team_logo player.team 22 %}{{ player.team.name|default:"Unknown Club" }} · Season {{ summary.season }}</p>
+    </div>
+>>>>>>> fc62c0f (out of courses deleted)
   </div>
 
   <!-- Cartes statistiques -->

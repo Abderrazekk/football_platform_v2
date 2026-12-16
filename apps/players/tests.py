@@ -1,11 +1,19 @@
 from datetime import date
 from unittest.mock import MagicMock, patch
 
+from django.core.management import call_command
+from django.templatetags.static import static
 from django.test import TestCase
 from django.urls import reverse
 
 from apps.matches.models import Match, Season, Team
-from apps.players.models import Player, PlayerGameweekStats
+from apps.players.models import (
+    Player,
+    PlayerGameweekStats,
+    PlayerSeasonStats,
+    PLAYER_PHOTO_BASE,
+    PLAYER_PHOTO_LEGACY_BASE,
+)
 from apps.players.services import (
     build_player_feature_vector,
     compare_players,
@@ -166,4 +174,159 @@ def test_predict_match_best_lineups_with_h2h(self, _mock_vs, _mock_model):
         # Saka's strong H2H record vs Chelsea (9.0 avg pts) boosts his match_score above 6.0
         saka_entry = next(x for x in home_xi["players"] if x["player"].pk == self.saka.pk)
         self.assertGreater(saka_entry["match_score"], 6.5)
-        self.assertIn("4B, 2PD", saka_entry["badge"])    
+        self.assertIn("4B, 2PD", saka_entry["badge"])
+
+
+class PlayerImageUrlTests(TestCase):
+    def test_explicit_image_url_wins(self):
+        player = Player.objects.create(
+            player_key="explicit image",
+            name="Explicit Image",
+            fpl_code=12345,
+            image_url="https://example.com/custom.png",
+        )
+        self.assertEqual(player.primary_image_url, "https://example.com/custom.png")
+        self.assertEqual(
+            player.legacy_image_url,
+            f"{PLAYER_PHOTO_LEGACY_BASE}/p12345.png",
+        )
+
+    def test_fpl_code_builds_both_remote_urls(self):
+        player = Player.objects.create(
+            player_key="code only", name="Code Only", fpl_code=472713
+        )
+        self.assertEqual(
+            player.primary_image_url,
+            f"{PLAYER_PHOTO_BASE}/472713.png",
+        )
+        self.assertEqual(
+            player.legacy_image_url,
+            f"{PLAYER_PHOTO_LEGACY_BASE}/p472713.png",
+        )
+
+    def test_no_image_and_no_code_uses_local_silhouette(self):
+        player = Player.objects.create(player_key="no image", name="No Image")
+        self.assertEqual(
+            player.primary_image_url, static("img/default-player.svg")
+        )
+        self.assertEqual(player.legacy_image_url, "")
+
+
+class PopulatePlayerImagesCommandTests(TestCase):
+    def setUp(self):
+        self.team = Team.objects.create(name="Arsenal")
+        self.player = Player.objects.create(
+            player_key="bukayo saka",
+            name="Bukayo Saka",
+            position="MID",
+            team=self.team,
+        )
+        PlayerSeasonStats.objects.create(
+            player=self.player,
+            season_name="2024-25",
+            element_code=111111,
+        )
+        # Most recent non-null code must win.
+        PlayerSeasonStats.objects.create(
+            player=self.player,
+            season_name="2025-26",
+            element_code=222222,
+        )
+
+    @patch(
+        "apps.players.management.commands.populate_player_images.Command._read_local_csvs",
+        return_value=({}, {}),
+    )
+    @patch(
+        "apps.players.management.commands.populate_player_images.urlopen",
+        side_effect=AssertionError("network must not be used with --no-api"),
+    )
+    def test_populates_from_local_season_stats_offline(self, _mock_urlopen, _mock_csv):
+        call_command("populate_player_images", "--no-api", verbosity=0)
+
+        self.player.refresh_from_db()
+        self.assertEqual(self.player.fpl_code, 222222)
+        self.assertEqual(
+            self.player.image_url, f"{PLAYER_PHOTO_BASE}/222222.png"
+        )
+        self.assertIn(str(self.player.fpl_code), self.player.primary_image_url)
+
+    @patch(
+        "apps.players.management.commands.populate_player_images.Command._read_local_csvs",
+        return_value=({}, {}),
+    )
+    @patch("apps.players.management.commands.populate_player_images.urlopen")
+    def test_api_matching_for_remaining_players(self, mock_urlopen, _mock_csv):
+        unmatched = Player.objects.create(
+            player_key="declan rice", name="Declan Rice", position="MID", team=self.team
+        )
+        payload = {
+            "teams": [{"id": 1, "name": "Arsenal"}],
+            "elements": [
+                {
+                    "code": 333333,
+                    "first_name": "Declan",
+                    "second_name": "Rice",
+                    "web_name": "Rice",
+                    "team": 1,
+                }
+            ],
+        }
+        response = MagicMock()
+        response.status = 200
+        response.read.return_value = __import__("json").dumps(payload).encode()
+        mock_urlopen.return_value.__enter__.return_value = response
+
+        call_command("populate_player_images", verbosity=0)
+
+        unmatched.refresh_from_db()
+        self.assertEqual(unmatched.fpl_code, 333333)
+        self.player.refresh_from_db()
+        # Local DB value was preferred over the API.
+        self.assertEqual(self.player.fpl_code, 222222)
+
+    @patch(
+        "apps.players.management.commands.populate_player_images.Command._read_local_csvs",
+        return_value=({}, {}),
+    )
+    @patch(
+        "apps.players.management.commands.populate_player_images.Command._url_ok",
+        return_value=False,
+    )
+    def test_verify_flag_stores_legacy_url_on_failure(self, _mock_ok, _mock_csv):
+        call_command("populate_player_images", "--no-api", "--verify", verbosity=0)
+
+        self.player.refresh_from_db()
+        self.assertEqual(
+            self.player.image_url, f"{PLAYER_PHOTO_LEGACY_BASE}/p222222.png"
+        )
+
+
+class PlayerAvatarTemplateTests(TestCase):
+    def setUp(self):
+        self.team = Team.objects.create(name="Arsenal")
+
+    def test_avatar_renders_remote_url_lazy_loading_and_fallback(self):
+        player = Player.objects.create(
+            player_key="bukayo saka",
+            name="Bukayo Saka",
+            position="MID",
+            team=self.team,
+            fpl_code=472713,
+        )
+        response = self.client.get(reverse("players:detail", args=[player.pk]))
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn(f"{PLAYER_PHOTO_BASE}/472713.png", html)
+        self.assertIn('loading="lazy"', html)
+        self.assertIn(static("img/default-player.svg"), html)
+        self.assertIn("data-fallback-step", html)
+
+    def test_avatar_uses_local_silhouette_without_code(self):
+        player = Player.objects.create(
+            player_key="no image", name="No Image", position="MID", team=self.team
+        )
+        response = self.client.get(reverse("players:detail", args=[player.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(static("img/default-player.svg"), response.content.decode())
+    
